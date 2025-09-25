@@ -1,0 +1,50 @@
+version: "3"
+
+services:
+  db:
+    image: mysql
+    container_name: db_symrecipe
+    volumes:
+      - db-data:/var/lib/mysql
+    environment:
+      MYSQL_DATABASE: symrecipe_form
+      MYSQL_USER: htran
+      MYSQL_PASSWORD: htran
+      MYSQL_ROOT_PASSWORD: htran
+    ports:
+      - 3309:3306
+    networks:
+      - dev
+    expose:
+      - 3306
+
+  phpmyadmin:
+    image: phpmyadmin
+    container_name: phpmyadmni_symrecipe
+    depends_on:
+      - db
+    ports:
+      - 8085:80
+    environment:
+      PMA_HOST: db
+      MYSQL_ROOT_PASSWORD: htran
+      MYSQL_USER: htran
+    networks:
+      - dev
+
+  www:
+    build: docker
+    container_name: www_symrecipe
+    ports:
+      - 8009:80
+    volumes:
+      - ./docker/vhosts:/etc/apache2/sites-enabled
+      - ./:/var/www
+    networks:
+      - dev
+
+networks:
+  dev:
+
+volumes:
+  db-data:
